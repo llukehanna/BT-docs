@@ -1,4 +1,4 @@
-# BT — Kalshi Weather Edge Research Bot
+# Kalshi Weather Edge (formerly BT) — Research Bot
 
 > Public engineering docs for BT, a Python system I built to test whether a public weather-model ensemble can find mispriced contracts on Kalshi's daily high-temperature markets. It ran unattended for four months, settled 7,440 signals across five cities, and produced a clear answer: **no. The model is badly overconfident, the market price predicts outcomes better than the model does, and the paper simulation loses money at every threshold.** The source is private; this repo documents the engineering and the results.
 
@@ -10,7 +10,7 @@
 | **What I built** | Full pipeline: forecast → bracket probabilities → fee-adjusted edge → Kelly sizing → risk gate → order execution → settlement → out-of-fold calibration and paper simulation. ~13K LOC Python, 945 tests, scheduled by launchd. |
 | **What happened** | 337 unattended scans over 4 months. 7,440 signals on 2,472 contracts, all settled against the official NWS climate record. No orders placed: live trading was gated on calibration, and calibration failed. |
 | **Result** | Raw model Brier 0.187 vs market price 0.120 on the same contracts. Out-of-fold isotonic calibration fixes the reliability curve but adds no skill. Paper P&L is negative at every threshold, raw or calibrated. |
-| **Status** | Paused as a research result. The pipeline is healthy again after a September fix series (below) and still scans daily to grow the dataset. |
+| **Status** | Paused as a research result. The pipeline is healthy again after a September fix series (below) and still scans daily to grow the dataset: as of 7 Nov 2026 it has settled 10,817 signals (the 7,440 above, plus 3,377 since 22 Sep), still with zero orders and zero fills. A market maker for the other side of these books is merged and off by default; it has placed no orders. Write-up: [lukeghanna.com/work/kwx](https://lukeghanna.com/work/kwx). |
 
 The negative result is the useful part. The pipeline did its job: it measured the strategy honestly and refused to trade on it. Getting to an honest measurement took three data bugs, also documented below.
 
