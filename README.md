@@ -10,7 +10,7 @@
 | **What I built** | Full pipeline: forecast → bracket probabilities → fee-adjusted edge → Kelly sizing → risk gate → order execution → settlement → out-of-fold calibration and paper simulation. ~13K LOC Python, 945 tests, scheduled by launchd. |
 | **What happened** | 337 unattended scans over 4 months. 7,440 signals on 2,472 contracts, all settled against the official NWS climate record. No orders placed: live trading was gated on calibration, and calibration failed. |
 | **Result** | Raw model Brier 0.187 vs market price 0.120 on the same contracts. Out-of-fold isotonic calibration fixes the reliability curve but adds no skill. Paper P&L is negative at every threshold, raw or calibrated. |
-| **Status** | Paused as a research result. The pipeline is healthy again after a September fix series (below) and still scans daily to grow the dataset: as of 7 Nov 2026 it has settled 10,817 signals (the 7,440 above, plus 3,377 since 22 Sep), still with zero orders and zero fills. A market maker for the other side of these books is merged and off by default; it has placed no orders. Write-up: [lukeghanna.com/work/kwx](https://lukeghanna.com/work/kwx). |
+| **Status** | Paused as a research result. The pipeline is healthy again after a September fix series (below) and still scans daily to grow the dataset: as of 7 Nov 2026 it has settled 10,817 signals (the 7,440 above, plus 3,377 since 22 Sep), still with zero orders and zero fills. A market maker for the other side of these books is merged and off by default; it has placed no orders. Three paper-only maker tests with pre-registered verdicts ran in November: incentive quoting was inconclusive, weather long shots inconclusive, sports pregame a fail (see [Paper maker tests](#paper-maker-tests-nov-2026)). Write-up: [lukeghanna.com/work/kwx](https://lukeghanna.com/work/kwx). |
 
 The negative result is the useful part. The pipeline did its job: it measured the strategy honestly and refused to trade on it. Getting to an honest measurement took three data bugs, also documented below.
 
@@ -112,6 +112,18 @@ position_usd   = bankroll * min(kelly_fraction, max_position_pct)
 ```
 
 Calibration is the gate. A model that says 74% and wins 19% is not edge; it is a bug with a P&L attached.
+
+## Paper maker tests (Nov 2026)
+
+Three forward tests of the maker side, all paper-only: they tick every two minutes on public Kalshi data, rest simulated six-minute orders, fill them from the live trade tape, and settle against Kalshi's results. Each portfolio runs under a queue fill model and a pessimistic one that always puts the quoter first in line. Pass, fail and inconclusive lines were written before the clocks started. Verdicts come from each test's own report code on its pre-registered window.
+
+| Test | Window | Verdict | Deciding numbers (95% intervals) |
+|---|---|---|---|
+| Incentive (LIP) quoting | 16–30 Nov, 14 days | Inconclusive | $5,000 portfolio, queue model: +$1,594.95 net after fill losses, $113.92/day [$17.90, $210.30], 2,163 fills. Pessimistic model: −$2.43. Pass needed both positive. |
+| Weather long shots | 17–30 Nov | Inconclusive | +0.99¢ per settled contract [−2.1¢, +3.6¢], 2,105 contracts, 85 city-days. Pass needed the interval above zero. |
+| Sports pregame | 17–30 Nov | Fail | −0.69¢ per contract under the queue model [−1.7¢, +0.4¢], 339 games, −$2,343.65 settled. |
+
+Caveats: a budget bug cut the LIP portfolio's rewards from 19 to 25 Nov and was fixed on 26 Nov without a clock restart, so a second LIP run started clean on 1 Dec (day 14 is 15 Dec). The maker arms lost about a day of ticks to gaps; re-scoring with only settlements recorded by 30 Nov changes neither verdict. No orders were placed, demo or live.
 
 ## Architecture
 
